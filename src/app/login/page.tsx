@@ -1,14 +1,31 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { signIn } from "@/app/auth/actions";
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ 
+type LoginPageProps = {
+  searchParams: Promise<{
     error?: string;
     passwordUpdated?: string;
   }>;
-}) {
+};
+
+export default function LoginPage(props: LoginPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto flex min-h-screen max-w-md items-center px-6">
+          <p className="text-sm text-muted-foreground">
+            Loading...
+          </p>
+        </main>
+      }
+    >
+      <LoginContent searchParams={props.searchParams} />
+    </Suspense>
+  );
+}
+
+async function LoginContent({ searchParams }: LoginPageProps) {
   const { error, passwordUpdated } = await searchParams;
 
   return (
@@ -16,7 +33,7 @@ export default async function LoginPage({
       <div className="w-full space-y-6">
         <div>
           <h1 className="text-3xl font-semibold">Welcome back</h1>
-          <p className="text-muted-foreground mt-2">
+          <p className="mt-2 text-muted-foreground">
             Sign in to your event workspace.
           </p>
         </div>
@@ -72,7 +89,10 @@ export default async function LoginPage({
         </form>
 
         <p className="text-sm text-muted-foreground">
-          New here? <Link href="/signup" className="underline">Create an account</Link>
+          New here?{" "}
+          <Link href="/signup" className="underline">
+            Create an account
+          </Link>
         </p>
       </div>
     </main>

@@ -1,20 +1,43 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { updatePassword } from "./actions";
 
-export default async function ResetPasswordPage({
-  searchParams,
-}: {
+type ResetPasswordPageProps = {
   searchParams: Promise<{ error?: string }>;
-}) {
+};
+
+export default function ResetPasswordPage(
+  props: ResetPasswordPageProps
+) {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto flex min-h-screen max-w-md items-center px-6">
+          <p className="text-sm text-muted-foreground">
+            Loading...
+          </p>
+        </main>
+      }
+    >
+      <ResetPasswordContent searchParams={props.searchParams} />
+    </Suspense>
+  );
+}
+
+async function ResetPasswordContent({
+  searchParams,
+}: ResetPasswordPageProps) {
   const { error } = await searchParams;
 
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
 
   if (!claimsData?.claims) {
-    redirect("/login?error=Please%20open%20the%20reset%20link%20from%20your%20email");
+    redirect(
+      "/login?error=Please%20open%20the%20reset%20link%20from%20your%20email"
+    );
   }
 
   return (

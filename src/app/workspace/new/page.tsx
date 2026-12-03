@@ -1,8 +1,23 @@
+import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { createWorkspace } from "@/app/workspace/actions";
 
-export default async function NewWorkspacePage() {
+export default function NewWorkspacePage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto flex min-h-screen max-w-lg items-center px-6">
+          <p className="text-sm text-muted-foreground">Loading...</p>
+        </main>
+      }
+    >
+      <NewWorkspaceContent />
+    </Suspense>
+  );
+}
+
+async function NewWorkspaceContent() {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
 

@@ -1,33 +1,40 @@
-import { createClient } from "@/lib/supabase/server";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { getActiveOrganization } from "@/lib/organizations/active-organization";
 import { signOut } from "@/app/auth/actions";
 
-export default async function DashboardPage() {
-  const supabase = await createClient();
+export default function DashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen p-8">
+          <div className="text-sm text-muted-foreground">
+            Loading your organization...
+          </div>
+        </main>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
+  );
+}
 
-  const { data: claimsData } = await supabase.auth.getClaims();
-  const userId = claimsData?.claims?.sub;
+async function DashboardContent() {
+  const context = await getActiveOrganization();
 
-  if (!userId) {
+  if (context.status === "unauthenticated") {
     redirect("/login");
   }
 
-  const { data: membership } = await supabase
-    .from("organization_members")
-    .select("organization_id, role")
-    .eq("user_id", userId)
-    .limit(1)
-    .maybeSingle();
-
-  if (!membership) {
+  if (context.status === "no-organization") {
     redirect("/workspace/new");
   }
 
-  const { data: organization } = await supabase
-    .from("organizations")
-    .select("name")
-    .eq("id", membership.organization_id)
-    .single();
+  if (context.status === "needs-selection") {
+    redirect("/workspace/select");
+  }
+
+  const { organization } = context;
 
   return (
     <main className="min-h-screen p-8">
@@ -37,7 +44,7 @@ export default async function DashboardPage() {
             Event management workspace
           </p>
           <h1 className="text-3xl font-semibold">
-            {organization?.name ?? "Your workspace"}
+            {organization.name}
           </h1>
         </div>
 
@@ -52,12 +59,14 @@ export default async function DashboardPage() {
       </header>
 
       <section className="mt-12 rounded-xl border p-6">
-        <h2 className="text-xl font-medium">Welcome to your dashboard</h2>
+        <h2 className="text-xl font-medium">
+          Welcome to your dashboard
+        </h2>
         <p className="mt-2 text-muted-foreground">
-          Your workspace is ready. Event creation will be the next milestone.
+          Your organization is ready.
         </p>
         <p className="mt-4 text-sm">
-          Your role: <strong>{membership.role}</strong>
+          Your role: <strong>{organization.role}</strong>
         </p>
       </section>
     </main>

@@ -1,11 +1,26 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { signUp } from "@/app/auth/actions";
 
-export default async function SignupPage({
-  searchParams,
-}: {
+type SignupPageProps = {
   searchParams: Promise<{ error?: string }>;
-}) {
+};
+
+export default function SignupPage(props: SignupPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto flex min-h-screen max-w-md items-center px-6">
+          <p className="text-sm text-muted-foreground">Loading...</p>
+        </main>
+      }
+    >
+      <SignupContent searchParams={props.searchParams} />
+    </Suspense>
+  );
+}
+
+async function SignupContent({ searchParams }: SignupPageProps) {
   const { error } = await searchParams;
 
   return (
@@ -13,7 +28,7 @@ export default async function SignupPage({
       <div className="w-full space-y-6">
         <div>
           <h1 className="text-3xl font-semibold">Create your account</h1>
-          <p className="text-muted-foreground mt-2">
+          <p className="mt-2 text-muted-foreground">
             Start managing your events in one place.
           </p>
         </div>
@@ -65,7 +80,10 @@ export default async function SignupPage({
         </form>
 
         <p className="text-sm text-muted-foreground">
-          Already have an account? <Link href="/login" className="underline">Sign in</Link>
+          Already have an account?{" "}
+          <Link href="/login" className="underline">
+            Sign in
+          </Link>
         </p>
       </div>
     </main>

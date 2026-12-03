@@ -1,14 +1,35 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { requestPasswordReset } from "@/app/auth/actions";
 
-export default async function ForgotPasswordPage({
-  searchParams,
-}: {
+type ForgotPasswordPageProps = {
   searchParams: Promise<{
     error?: string;
     sent?: string;
   }>;
-}) {
+};
+
+export default function ForgotPasswordPage(
+  props: ForgotPasswordPageProps
+) {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto flex min-h-screen max-w-md items-center px-6">
+          <p className="text-sm text-muted-foreground">
+            Loading...
+          </p>
+        </main>
+      }
+    >
+      <ForgotPasswordContent searchParams={props.searchParams} />
+    </Suspense>
+  );
+}
+
+async function ForgotPasswordContent({
+  searchParams,
+}: ForgotPasswordPageProps) {
   const { error, sent } = await searchParams;
 
   return (
@@ -20,14 +41,14 @@ export default async function ForgotPasswordPage({
           </h1>
 
           <p className="mt-2 text-muted-foreground">
-            Enter your email and we'll send you a password
+            Enter your email and we&apos;ll send you a password
             reset link.
           </p>
         </div>
 
         {sent === "1" && (
           <div className="rounded-md border p-4 text-sm">
-            If an account exists for that email, you'll receive
+            If an account exists for that email, you&apos;ll receive
             a password reset link shortly.
           </div>
         )}
